@@ -1,0 +1,7 @@
+name: LimitedLife
+description: $description
+version: '${version}'
+
+main: me.toma198.limitedLife.LimitedLife
+api-version: '26.3'
+load: POSTWORLD
