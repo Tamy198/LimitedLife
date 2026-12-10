@@ -8,14 +8,12 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class BoogeymanCommand implements BasicCommand {
     private final Plugin plugin;
@@ -39,12 +37,15 @@ public class BoogeymanCommand implements BasicCommand {
         Collections.shuffle(players);
 
         // Randomly pick boogeyman
+        int n = players.size();
+
         List<Player> boogeymen = new ArrayList<>();
-        boogeymen.add(players.getFirst());
+        int boogeymenCount = Math.max(Math.min(randomSelection(), n - 3), 1);
+        boogeymen.addAll(players.subList(0, boogeymenCount));
 
         List<Player> innocentList;
         if (players.size() > 1) {
-            innocentList = players.subList(1, players.size());
+            innocentList = players.subList(boogeymenCount, players.size());
         } else {
             innocentList = new ArrayList<>();
         }
@@ -84,6 +85,16 @@ public class BoogeymanCommand implements BasicCommand {
                 }, 40L); // 2+2+2 second
             }, 40L); // 2+2 second delay
         }, 40L); // 2 second delay
+    }
+
+    private int randomSelection() {
+        int x = 1;
+        Random random = new Random();
+
+        while (random.nextDouble() < 0.5) {
+            x++;
+        }
+        return x;
     }
 
     // Send role information to players
