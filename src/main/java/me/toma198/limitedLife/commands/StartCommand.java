@@ -2,21 +2,35 @@ package me.toma198.limitedLife.commands;
 
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import me.toma198.limitedLife.clock.Countdown;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitScheduler;
 
 public class StartCommand implements BasicCommand {
     private final static int SECONDS_IN_HOUR = 3600;
+    private final static int MINUTES_IN_HOUR = 60;
     private final static int SECONDS_IN_MINUTE = 60;
 
     private final static int RED_HOURS = 8;
     private final static int YELLOW_HOURS = 16;
 
+    private final Plugin plugin;
+    private final BukkitScheduler scheduler;
+
+    public StartCommand(BukkitScheduler scheduler, Plugin plugin) {
+        this.scheduler = scheduler;
+        this.plugin = plugin;
+    }
+
     @Override
     public void execute(CommandSourceStack source, String[] args) {
-        int secondsRemaining = 24 * 60 * 60 - 1;
+        int secondsRemaining = 24 * 60 * 60;
+
+        scheduler.runTaskTimer(plugin, new Countdown(secondsRemaining), 0, 20);
 
         Audience audience = Audience.audience(Bukkit.getOnlinePlayers());
 
@@ -32,8 +46,8 @@ public class StartCommand implements BasicCommand {
 
     private String timerFormattedString(int secondsRemaining) {
         int hours = secondsRemaining / SECONDS_IN_HOUR;
-        int minutes = (secondsRemaining - hours * SECONDS_IN_HOUR) / SECONDS_IN_MINUTE;
-        int seconds = secondsRemaining - hours * SECONDS_IN_HOUR - minutes * SECONDS_IN_MINUTE;
+        int minutes = secondsRemaining / SECONDS_IN_MINUTE % MINUTES_IN_HOUR;
+        int seconds = secondsRemaining % SECONDS_IN_MINUTE;
 
         return zeroPadding(hours) + ":" + zeroPadding(minutes) + ":" + zeroPadding(seconds);
     }
