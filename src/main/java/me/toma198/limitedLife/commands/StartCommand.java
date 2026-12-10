@@ -28,9 +28,20 @@ public class StartCommand implements BasicCommand {
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
-        int secondsRemaining = 24 * 60 * 60;
+        int secondsRemaining = 16 * 60 * 60 + 10;
 
-        scheduler.runTaskTimer(plugin, new Countdown(secondsRemaining), 0, 20);
+        Countdown countdown = new Countdown(secondsRemaining);
+        scheduler.runTaskTimer(plugin, countdown, 0, 20);
+
+        /*
+        scheduler.runTaskLater(plugin, () -> {
+            countdown.setSecondsRemaining(RED_HOURS * 60 * 60 + 10);
+        }, 20 * 20);
+
+        scheduler.runTaskLater(plugin, () -> {
+            countdown.setSecondsRemaining(10);
+        }, 20 * 60);
+         */
 
         Audience audience = Audience.audience(Bukkit.getOnlinePlayers());
 

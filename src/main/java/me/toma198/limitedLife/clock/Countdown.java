@@ -22,6 +22,14 @@ public class Countdown implements Consumer<BukkitTask> {
         this.secondsRemaining = seconds;
     }
 
+    public int getSecondsRemaining() {
+        return secondsRemaining;
+    }
+
+    public void setSecondsRemaining(int seconds) {
+        this.secondsRemaining = seconds;
+    }
+
     @Override
     public void accept(BukkitTask task) {
         secondsRemaining--;
@@ -34,7 +42,7 @@ public class Countdown implements Consumer<BukkitTask> {
         } else if (secondsRemaining <= YELLOW_HOURS * SECONDS_IN_HOUR) {
             audience.sendActionBar(Component.text(timer).color(NamedTextColor.YELLOW));
         } else {
-            audience.sendActionBar(Component.text(timer).color(NamedTextColor.LIGHT_PURPLE));
+            audience.sendActionBar(Component.text(timer).color(NamedTextColor.DARK_PURPLE));
         }
 
         if (secondsRemaining <= 0) {
