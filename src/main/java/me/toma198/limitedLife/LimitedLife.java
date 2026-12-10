@@ -2,6 +2,9 @@ package me.toma198.limitedLife;
 
 import me.toma198.limitedLife.commands.BoogeymanCommand;
 import me.toma198.limitedLife.commands.StartCommand;
+import me.toma198.limitedLife.listeners.JumpListener;
+import me.toma198.limitedLife.listeners.MovementListener;
+import me.toma198.limitedLife.listeners.RespawnListener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitScheduler;
 
@@ -16,8 +19,14 @@ public final class LimitedLife extends JavaPlugin {
 
         BukkitScheduler scheduler = this.getServer().getScheduler();
 
+        GameState gameState = new GameState();
+
         registerCommand("boogeyman", List.of("b"), new BoogeymanCommand(this));
-        registerCommand("start", new StartCommand(scheduler, this));
+        registerCommand("start", new StartCommand(scheduler, this, gameState));
+
+        getServer().getPluginManager().registerEvents(new RespawnListener(this), this);
+        getServer().getPluginManager().registerEvents(new JumpListener(gameState), this);
+        getServer().getPluginManager().registerEvents(new MovementListener(gameState), this);
     }
 
     @Override

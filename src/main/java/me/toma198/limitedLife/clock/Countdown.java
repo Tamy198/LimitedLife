@@ -1,9 +1,13 @@
 package me.toma198.limitedLife.clock;
 
+import me.toma198.limitedLife.GameState;
+import me.toma198.limitedLife.elimination.Conversion;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.function.Consumer;
@@ -16,10 +20,17 @@ public class Countdown implements Consumer<BukkitTask> {
     private final static int RED_HOURS = 8;
     private final static int YELLOW_HOURS = 16;
 
+    // TODO: to be removed if no longer needed
+    private final Plugin plugin;
+
+    private final GameState gameState;
+
     private int secondsRemaining;
 
-    public Countdown(int seconds) {
+    public Countdown(int seconds, Plugin plugin, GameState gameState) {
         this.secondsRemaining = seconds;
+        this.plugin = plugin;
+        this.gameState = gameState;
     }
 
     public int getSecondsRemaining() {
@@ -47,6 +58,11 @@ public class Countdown implements Consumer<BukkitTask> {
 
         if (secondsRemaining <= 0) {
             task.cancel();
+
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                gameState.convert(player.getUniqueId());
+                new Conversion(gameState).conversion(player.getUniqueId(), plugin);
+            }
         }
     }
 
