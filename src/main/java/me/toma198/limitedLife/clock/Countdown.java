@@ -2,14 +2,16 @@ package me.toma198.limitedLife.clock;
 
 import me.toma198.limitedLife.GameState;
 import me.toma198.limitedLife.elimination.Conversion;
+import me.toma198.limitedLife.elimination.ConversionObserver;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -21,18 +23,24 @@ public class Countdown implements Consumer<BukkitTask> {
     private final static int RED_HOURS = 8;
     private final static int YELLOW_HOURS = 16;
 
-    private final Plugin plugin;
-
-    private final GameState gameState;
+    private final List<ConversionObserver> conversionObservers = new ArrayList<>();
 
     private int secondsRemaining;
     private final UUID playerId;
 
-    public Countdown(int seconds, UUID playerId, Plugin plugin, GameState gameState) {
+    public Countdown(int seconds, UUID playerId) {
         this.secondsRemaining = seconds;
         this.playerId = playerId;
-        this.plugin = plugin;
-        this.gameState = gameState;
+    }
+
+    public void addObserver(ConversionObserver o) {
+        conversionObservers.add(o);
+    }
+
+    public void notifyObservers() {
+        for (ConversionObserver obv : conversionObservers) {
+            obv.convert(playerId);
+        }
     }
 
     public int getSecondsRemaining() {
@@ -50,8 +58,11 @@ public class Countdown implements Consumer<BukkitTask> {
     @Override
     public void accept(BukkitTask task) {
         if (Bukkit.getPlayer(playerId) == null) {
+            // To protect against error when the player leaves the server
             System.out.println("player id is: " + playerId);
             System.out.println("player is null");
+            task.cancel();
+            return;
         }
 
         secondsRemaining--;
@@ -68,10 +79,9 @@ public class Countdown implements Consumer<BukkitTask> {
         }
 
         if (secondsRemaining <= 0) {
-            task.cancel();
+            notifyObservers();
 
-            gameState.convert(playerId);
-            new Conversion(gameState).conversion(playerId, plugin);
+            task.cancel();
         }
     }
 

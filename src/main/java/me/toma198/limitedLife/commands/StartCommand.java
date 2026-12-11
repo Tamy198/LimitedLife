@@ -25,8 +25,8 @@ public class StartCommand implements BasicCommand {
         int secondsRemaining = 24 * 60 * 60;
 
         for (Player player : Bukkit.getOnlinePlayers()) {
-            Countdown countdown = new Countdown(secondsRemaining, player.getUniqueId(), plugin,
-                    gameState);
+            Countdown countdown = new Countdown(secondsRemaining, player.getUniqueId());
+            gameState.addCountdown(player.getUniqueId(), countdown);
             secondsRemaining -= 8 * 60 * 60;
             scheduler.runTaskTimer(plugin, countdown, 0, 20);
         }

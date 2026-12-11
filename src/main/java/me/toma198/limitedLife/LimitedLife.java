@@ -19,7 +19,7 @@ public final class LimitedLife extends JavaPlugin {
 
         BukkitScheduler scheduler = this.getServer().getScheduler();
 
-        GameState gameState = new GameState();
+        GameState gameState = new GameState(this);
 
         registerCommand("boogeyman", List.of("b"), new BoogeymanCommand(this));
         registerCommand("start", new StartCommand(scheduler, this, gameState));
