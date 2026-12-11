@@ -1,6 +1,6 @@
 name: LimitedLife
 description: $description
-version: '${version}'
+version: '1.0'
 
 main: me.toma198.limitedLife.LimitedLife
 api-version: '26.3'
