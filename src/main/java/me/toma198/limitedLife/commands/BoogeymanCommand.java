@@ -40,7 +40,7 @@ public class BoogeymanCommand implements BasicCommand {
         int n = players.size();
 
         List<Player> boogeymen = new ArrayList<>();
-        int boogeymenCount = Math.max(Math.min(randomSelection(), n - 3), 1);
+        int boogeymenCount = Math.min(randomSelection(), n);
         boogeymen.addAll(players.subList(0, boogeymenCount));
 
         List<Player> innocentList;

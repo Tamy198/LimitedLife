@@ -4,6 +4,8 @@ import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.toma198.limitedLife.GameState;
 import me.toma198.limitedLife.clock.Countdown;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
 
@@ -20,9 +22,13 @@ public class StartCommand implements BasicCommand {
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
-        int secondsRemaining = 10;
+        int secondsRemaining = 24 * 60 * 60;
 
-        Countdown countdown = new Countdown(secondsRemaining, plugin, gameState);
-        scheduler.runTaskTimer(plugin, countdown, 0, 20);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            Countdown countdown = new Countdown(secondsRemaining, player.getUniqueId(), plugin,
+                    gameState);
+            secondsRemaining -= 8 * 60 * 60;
+            scheduler.runTaskTimer(plugin, countdown, 0, 20);
+        }
     }
 }

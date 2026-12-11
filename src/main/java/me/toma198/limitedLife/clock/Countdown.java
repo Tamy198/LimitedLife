@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.UUID;
 import java.util.function.Consumer;
 
 public class Countdown implements Consumer<BukkitTask> {
@@ -20,15 +21,16 @@ public class Countdown implements Consumer<BukkitTask> {
     private final static int RED_HOURS = 8;
     private final static int YELLOW_HOURS = 16;
 
-    // TODO: to be removed if no longer needed
     private final Plugin plugin;
 
     private final GameState gameState;
 
     private int secondsRemaining;
+    private final UUID playerId;
 
-    public Countdown(int seconds, Plugin plugin, GameState gameState) {
+    public Countdown(int seconds, UUID playerId, Plugin plugin, GameState gameState) {
         this.secondsRemaining = seconds;
+        this.playerId = playerId;
         this.plugin = plugin;
         this.gameState = gameState;
     }
@@ -37,15 +39,24 @@ public class Countdown implements Consumer<BukkitTask> {
         return secondsRemaining;
     }
 
+    public UUID getPlayerId() {
+        return playerId;
+    }
+
     public void setSecondsRemaining(int seconds) {
         this.secondsRemaining = seconds;
     }
 
     @Override
     public void accept(BukkitTask task) {
+        if (Bukkit.getPlayer(playerId) == null) {
+            System.out.println("player id is: " + playerId);
+            System.out.println("player is null");
+        }
+
         secondsRemaining--;
 
-        Audience audience = Audience.audience(Bukkit.getOnlinePlayers());
+        Audience audience = Audience.audience(Bukkit.getPlayer(playerId));
 
         String timer = timerFormattedString(secondsRemaining);
         if (secondsRemaining <= RED_HOURS * SECONDS_IN_HOUR) {
@@ -59,10 +70,8 @@ public class Countdown implements Consumer<BukkitTask> {
         if (secondsRemaining <= 0) {
             task.cancel();
 
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                gameState.convert(player.getUniqueId());
-                new Conversion(gameState).conversion(player.getUniqueId(), plugin);
-            }
+            gameState.convert(playerId);
+            new Conversion(gameState).conversion(playerId, plugin);
         }
     }
 
