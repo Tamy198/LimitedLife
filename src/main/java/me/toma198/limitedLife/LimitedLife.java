@@ -2,6 +2,7 @@ package me.toma198.limitedLife;
 
 import me.toma198.limitedLife.commands.BoogeymanCommand;
 import me.toma198.limitedLife.commands.StartCommand;
+import me.toma198.limitedLife.listeners.Deathlistener;
 import me.toma198.limitedLife.listeners.JumpListener;
 import me.toma198.limitedLife.listeners.MovementListener;
 import me.toma198.limitedLife.listeners.RespawnListener;
@@ -24,6 +25,7 @@ public final class LimitedLife extends JavaPlugin {
         registerCommand("boogeyman", List.of("b"), new BoogeymanCommand(this));
         registerCommand("start", new StartCommand(scheduler, this, gameState));
 
+        getServer().getPluginManager().registerEvents(new Deathlistener(gameState), this);
         getServer().getPluginManager().registerEvents(new RespawnListener(this), this);
         getServer().getPluginManager().registerEvents(new JumpListener(gameState), this);
         getServer().getPluginManager().registerEvents(new MovementListener(gameState), this);

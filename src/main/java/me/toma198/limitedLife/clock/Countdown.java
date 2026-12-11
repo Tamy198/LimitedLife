@@ -7,7 +7,6 @@ import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
@@ -16,9 +15,9 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 public class Countdown implements Consumer<BukkitTask> {
-    private final static int SECONDS_IN_HOUR = 3600;
-    private final static int MINUTES_IN_HOUR = 60;
-    private final static int SECONDS_IN_MINUTE = 60;
+    private final static int SECONDS_PER_HOUR = 3600;
+    private final static int MINUTES_PER_HOUR = 60;
+    private final static int SECONDS_PER_MINUTE = 60;
 
     private final static int RED_HOURS = 8;
     private final static int YELLOW_HOURS = 16;
@@ -28,9 +27,12 @@ public class Countdown implements Consumer<BukkitTask> {
     private int secondsRemaining;
     private final UUID playerId;
 
+    private NamedTextColor colour;
+
     public Countdown(int seconds, UUID playerId) {
         this.secondsRemaining = seconds;
         this.playerId = playerId;
+        updateColour();
     }
 
     public void addObserver(ConversionObserver o) {
@@ -51,8 +53,36 @@ public class Countdown implements Consumer<BukkitTask> {
         return playerId;
     }
 
+    public NamedTextColor getColour() {
+        return colour;
+    }
+
     public void setSecondsRemaining(int seconds) {
         this.secondsRemaining = seconds;
+    }
+
+    public void addTime(int hours) {
+        secondsRemaining += hours * SECONDS_PER_HOUR;
+    }
+
+    public void addTime(int hours, int minutes) {
+        secondsRemaining += hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE;
+    }
+
+    public void addTime(int hours, int minutes, int seconds) {
+        secondsRemaining += hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;
+    }
+
+    public void removeTime(int hours) {
+        secondsRemaining -= hours * SECONDS_PER_HOUR;
+    }
+
+    public void removeTime(int hours, int minutes) {
+        secondsRemaining -= hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE;
+    }
+
+    public void removeTime(int hours, int minutes, int seconds) {
+        secondsRemaining -= hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;
     }
 
     @Override
@@ -65,17 +95,18 @@ public class Countdown implements Consumer<BukkitTask> {
             return;
         }
 
+        NamedTextColor previousColour = colour;
+
         secondsRemaining--;
+        updateColour();
 
         Audience audience = Audience.audience(Bukkit.getPlayer(playerId));
 
         String timer = timerFormattedString(secondsRemaining);
-        if (secondsRemaining <= RED_HOURS * SECONDS_IN_HOUR) {
-            audience.sendActionBar(Component.text(timer).color(NamedTextColor.RED));
-        } else if (secondsRemaining <= YELLOW_HOURS * SECONDS_IN_HOUR) {
-            audience.sendActionBar(Component.text(timer).color(NamedTextColor.YELLOW));
-        } else {
-            audience.sendActionBar(Component.text(timer).color(NamedTextColor.DARK_PURPLE));
+        audience.sendActionBar(Component.text(timer).color(colour));
+
+        if (!previousColour.equals(colour)) {
+            // notify colour observers of change
         }
 
         if (secondsRemaining <= 0) {
@@ -85,10 +116,20 @@ public class Countdown implements Consumer<BukkitTask> {
         }
     }
 
+    private void updateColour() {
+        if (secondsRemaining <= RED_HOURS * SECONDS_PER_HOUR) {
+            colour = NamedTextColor.RED;
+        } else if (secondsRemaining <= YELLOW_HOURS * SECONDS_PER_HOUR) {
+            colour = NamedTextColor.YELLOW;
+        } else {
+            colour = NamedTextColor.DARK_PURPLE;
+        }
+    }
+
     private String timerFormattedString(int secondsRemaining) {
-        int hours = secondsRemaining / SECONDS_IN_HOUR;
-        int minutes = secondsRemaining / SECONDS_IN_MINUTE % MINUTES_IN_HOUR;
-        int seconds = secondsRemaining % SECONDS_IN_MINUTE;
+        int hours = secondsRemaining / SECONDS_PER_HOUR;
+        int minutes = secondsRemaining / SECONDS_PER_MINUTE % MINUTES_PER_HOUR;
+        int seconds = secondsRemaining % SECONDS_PER_MINUTE;
 
         return zeroPadding(hours) + ":" + zeroPadding(minutes) + ":" + zeroPadding(seconds);
     }

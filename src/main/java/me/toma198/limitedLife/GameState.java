@@ -8,12 +8,13 @@ import org.bukkit.plugin.Plugin;
 import java.util.*;
 
 public class GameState implements ConversionObserver {
+    // TODO: does this class break encapsulation?
     private final Plugin plugin;
 
     private final Set<UUID> conversionList;
 
     // Map the players to their countdown so we can get O(1) lookup
-    // whilst maintaining encapsulation
+    // whilst maintaining some amount of encapsulation
     private final Map<UUID, Countdown> countdowns;
 
     public GameState(Plugin plugin) {
