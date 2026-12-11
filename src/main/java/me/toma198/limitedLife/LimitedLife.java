@@ -22,7 +22,7 @@ public final class LimitedLife extends JavaPlugin {
 
         GameState gameState = new GameState(this);
 
-        registerCommand("boogeyman", List.of("b"), new BoogeymanCommand(this));
+        registerCommand("boogeyman", List.of("b"), new BoogeymanCommand(this, gameState));
         registerCommand("start", new StartCommand(scheduler, this, gameState));
 
         getServer().getPluginManager().registerEvents(new Deathlistener(gameState), this);

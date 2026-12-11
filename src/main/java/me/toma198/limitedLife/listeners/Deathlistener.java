@@ -75,6 +75,15 @@ public class Deathlistener implements Listener {
                 UUID attackerId = Bukkit.getPlayer(attacker).getUniqueId();
                 Countdown attackerCountdown = gameState.getCountdown(attackerId);
                 attackerCountdown.addTime(0, 30);
+
+                if (gameState.getBoogeymen().contains(attackerId)) {
+                    // Add an addition 30 minutes
+                    attackerCountdown.addTime(0, 30);
+                    gameState.removeBoogeyman(attackerId);
+
+                    // Subtract additional 1 hour from dead player
+                    deadPlayerCountdown.removeTime(1);
+                }
             } catch (NullPointerException e) {
                 System.out.println("Attacker is null");
             }

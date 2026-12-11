@@ -11,6 +11,8 @@ public class GameState implements ConversionObserver {
     // TODO: does this class break encapsulation?
     private final Plugin plugin;
 
+    private final Set<UUID> boogeymen;
+
     private final Set<UUID> conversionList;
 
     // Map the players to their countdown so we can get O(1) lookup
@@ -20,8 +22,13 @@ public class GameState implements ConversionObserver {
     public GameState(Plugin plugin) {
         this.plugin = plugin;
 
+        boogeymen = new HashSet<>();
         conversionList = new HashSet<>();
         countdowns = new HashMap<>();
+    }
+
+    public List<UUID> getBoogeymen() {
+        return new ArrayList<>(boogeymen);
     }
 
     public Set<UUID> getConversionList() {
@@ -30,6 +37,19 @@ public class GameState implements ConversionObserver {
 
     public Countdown getCountdown(UUID playerId) {
         return countdowns.get(playerId);
+    }
+
+    public void addBoogeymen(Collection<UUID> boogeymen) {
+        this.boogeymen.addAll(boogeymen);
+    }
+
+    // Returns false if it does not match any player in the boogeymen list
+    public boolean removeBoogeyman(UUID boogeyman) {
+        if (!boogeymen.contains(boogeyman)) {
+            return false;
+        }
+        boogeymen.remove(boogeyman);
+        return true;
     }
 
     @Override

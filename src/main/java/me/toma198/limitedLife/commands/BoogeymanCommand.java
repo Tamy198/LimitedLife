@@ -2,6 +2,7 @@ package me.toma198.limitedLife.commands;
 
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import me.toma198.limitedLife.GameState;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -17,9 +18,11 @@ import java.util.*;
 
 public class BoogeymanCommand implements BasicCommand {
     private final Plugin plugin;
+    private final GameState gameState;
 
-    public BoogeymanCommand(Plugin plugin) {
+    public BoogeymanCommand(Plugin plugin, GameState gameState) {
         this.plugin = plugin;
+        this.gameState = gameState;
     }
 
     @Override
@@ -39,9 +42,11 @@ public class BoogeymanCommand implements BasicCommand {
         // Randomly pick boogeyman
         int n = players.size();
 
-        List<Player> boogeymen = new ArrayList<>();
         int boogeymenCount = Math.min(randomSelection(), n);
-        boogeymen.addAll(players.subList(0, boogeymenCount));
+        List<Player> boogeymen = new ArrayList<>(players.subList(0, boogeymenCount));
+        gameState.addBoogeymen(boogeymen.stream()
+                .map(Entity::getUniqueId)
+                .toList());
 
         List<Player> innocentList;
         if (players.size() > 1) {
