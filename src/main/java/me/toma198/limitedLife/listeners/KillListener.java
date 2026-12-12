@@ -1,0 +1,69 @@
+package me.toma198.limitedLife.listeners;
+
+import me.toma198.limitedLife.GameState;
+import me.toma198.limitedLife.clock.Countdown;
+import me.toma198.limitedLife.deadlyblocks.DeadlyItemPlacers;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+
+import java.util.UUID;
+
+public class KillListener implements Listener {
+    private final GameState gameState;
+    private final DeadlyItemPlacers storage;
+
+    public KillListener(GameState gameState, DeadlyItemPlacers storage) {
+        this.gameState = gameState;
+        this.storage = storage;
+    }
+
+    @EventHandler
+    public void onDamageEvent(EntityDamageByEntityEvent event) {
+        Entity attacker = event.getDamager();
+
+        // Exit if listener picks up tnt minecart as the event entity to avoid erroneous null
+        // behaviour with victim.getHealth()
+        if (!event.getEntity().getType().equals(EntityType.PLAYER)) {
+            return;
+        }
+
+        System.out.println("Entity type: " + event.getEntity().getType());
+        System.out.println("Attacker: " + attacker);
+        System.out.println("Attacker: " + attacker.getType());
+
+        Player victim = Bukkit.getPlayer(event.getEntity().getUniqueId());
+
+        boolean victimDeath = (victim.getHealth() - event.getDamage()) <= 0;
+
+        UUID responsiblePlayer = null;
+        if (attacker.getType().equals(EntityType.TNT_MINECART)) {
+            responsiblePlayer = storage.responsibleForTntMinecart(attacker);
+        } else if (attacker.getType().equals(EntityType.TNT)) {
+            System.out.println("Hii1");
+            responsiblePlayer = storage.responsibleForTnt(attacker);
+        }
+
+        if (victimDeath && responsiblePlayer != null) {
+            // Attacker will not yet be registered for the kill
+            Countdown attackerCountdown = gameState.getCountdown(responsiblePlayer);
+            attackerCountdown.addTime(0, 30);
+
+            if (gameState.getBoogeymen().contains(responsiblePlayer)) {
+                // TODO: test if this is true, or, if false, have a boolean for if time has already
+                // TODO: been added
+                // Additional time for boogeyman and remove from boogeyman duties
+                attackerCountdown.addTime(0, 30);
+                gameState.removeBoogeyman(responsiblePlayer);
+
+                // One hour will already be removed from the victim in the DeathListener class
+                Countdown deadPlayerCountdown = gameState.getCountdown(victim.getUniqueId());
+                deadPlayerCountdown.removeTime(1);
+            }
+        }
+    }
+}

@@ -15,7 +15,7 @@ public class JumpListener implements Listener {
 
     @EventHandler
     public void onJump(PlayerJumpEvent event) {
-        // Prevent movement when being infected
+        // Prevent movement when being converted
         Player player = event.getPlayer();
         if (gameState.getConversionList().contains(player.getUniqueId())) {
             event.setCancelled(true);

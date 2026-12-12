@@ -1,5 +1,5 @@
 name: LimitedLife
-description: $description
+description: Fan made limited life plugin
 version: '1.0'
 
 main: me.toma198.limitedLife.LimitedLife

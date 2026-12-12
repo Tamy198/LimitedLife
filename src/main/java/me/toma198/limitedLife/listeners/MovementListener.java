@@ -15,11 +15,10 @@ public class MovementListener implements Listener {
 
     @EventHandler
     public void onMoveEvent(PlayerMoveEvent event) {
-        // Prevent movement when being infected
+        // Prevent movement when being converted
         Player player = event.getPlayer();
         if (gameState.getConversionList().contains(player.getUniqueId())
                 && player.getVelocity().getY() >= 0) {
-            event.setTo(event.getFrom());
             event.setCancelled(true);
         }
     }

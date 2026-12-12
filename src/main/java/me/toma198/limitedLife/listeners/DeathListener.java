@@ -2,6 +2,7 @@ package me.toma198.limitedLife.listeners;
 
 import me.toma198.limitedLife.GameState;
 import me.toma198.limitedLife.clock.Countdown;
+import me.toma198.limitedLife.deadlyblocks.DeadlyItemPlacers;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
@@ -10,11 +11,13 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 
 import java.util.UUID;
 
-public class Deathlistener implements Listener {
+public class DeathListener implements Listener {
     private final GameState gameState;
+    private final DeadlyItemPlacers storage;
 
-    public Deathlistener(GameState gameState) {
+    public DeathListener(GameState gameState, DeadlyItemPlacers storage) {
         this.gameState = gameState;
+        this.storage = storage;
     }
 
     // Words associated with player killing another player
@@ -67,6 +70,14 @@ public class Deathlistener implements Listener {
                 }
                 break;
             }
+        }
+
+        // Dripstone trap with no attacker in death message
+        if (attacker.isEmpty() && deathMessage.contains("stalagmite")) {
+            UUID responsiblePlayer =
+                    storage.responsibleForDripstone(event.getEntity().getLocation());
+            attacker = Bukkit.getPlayer(responsiblePlayer).getName();
+            System.out.println("Attacker: " + attacker);
         }
 
         if (!attacker.isEmpty()) {
