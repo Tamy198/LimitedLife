@@ -73,16 +73,17 @@ public class DeathListener implements Listener {
         }
 
         // Dripstone trap with no attacker in death message
+        UUID responsiblePlayer = null;
         if (attacker.isEmpty() && deathMessage.contains("stalagmite")) {
-            UUID responsiblePlayer =
+            responsiblePlayer =
                     storage.responsibleForDripstone(event.getEntity().getLocation());
             attacker = Bukkit.getPlayer(responsiblePlayer).getName();
-            System.out.println("Attacker: " + attacker);
         }
 
-        if (!attacker.isEmpty()) {
+        // If attacker is not the player who died
+        if (!attacker.isEmpty() && !deadPlayerId.equals(responsiblePlayer)) {
             try {
-                // Gain time
+                // they gain time
                 UUID attackerId = Bukkit.getPlayer(attacker).getUniqueId();
                 Countdown attackerCountdown = gameState.getCountdown(attackerId);
                 attackerCountdown.addTime(0, 30);

@@ -14,10 +14,6 @@ public class TntIgnitionListener implements Listener {
 
     @EventHandler
     public void onTntIgnition(TNTPrimeEvent event) {
-        System.out.println("Tnt ignited!");
-        System.out.println("Block: " + event.getBlock().getLocation());
-        System.out.println("Entity: " + event.getPrimingEntity());
-        System.out.println("Entity Location: " + event.getPrimingEntity().getLocation());
-        storage.addTntEntity(event.getBlock().getLocation(), event.getPrimingEntity());
+        storage.addTntEntity(event.getBlock().getLocation());
     }
 }

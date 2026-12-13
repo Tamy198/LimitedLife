@@ -11,6 +11,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class KillListener implements Listener {
@@ -32,38 +34,44 @@ public class KillListener implements Listener {
             return;
         }
 
-        System.out.println("Entity type: " + event.getEntity().getType());
-        System.out.println("Attacker: " + attacker);
-        System.out.println("Attacker: " + attacker.getType());
-
         Player victim = Bukkit.getPlayer(event.getEntity().getUniqueId());
 
         boolean victimDeath = (victim.getHealth() - event.getDamage()) <= 0;
 
-        UUID responsiblePlayer = null;
+        List<UUID> responsiblePlayers = new ArrayList<>();
         if (attacker.getType().equals(EntityType.TNT_MINECART)) {
-            responsiblePlayer = storage.responsibleForTntMinecart(attacker);
+            responsiblePlayers = storage.responsibleForTntMinecart(attacker);
         } else if (attacker.getType().equals(EntityType.TNT)) {
-            System.out.println("Hii1");
-            responsiblePlayer = storage.responsibleForTnt(attacker);
+            responsiblePlayers = storage.responsibleForTnt(attacker);
         }
 
-        if (victimDeath && responsiblePlayer != null) {
-            // Attacker will not yet be registered for the kill
-            Countdown attackerCountdown = gameState.getCountdown(responsiblePlayer);
-            attackerCountdown.addTime(0, 30);
+        boolean boogeykill = false;
+        if (victimDeath && !responsiblePlayers.isEmpty()) {
+            for (UUID responsiblePlayer : responsiblePlayers) {
+                // Player shouldn't get credit for their own death including removing boogey
+                // responsibilities
+                if (Bukkit.getPlayer(responsiblePlayer).equals(victim)) {
+                    continue;
+                }
 
-            if (gameState.getBoogeymen().contains(responsiblePlayer)) {
-                // TODO: test if this is true, or, if false, have a boolean for if time has already
-                // TODO: been added
-                // Additional time for boogeyman and remove from boogeyman duties
+                // Attacker will not yet be registered for the kill
+                Countdown attackerCountdown = gameState.getCountdown(responsiblePlayer);
                 attackerCountdown.addTime(0, 30);
-                gameState.removeBoogeyman(responsiblePlayer);
 
-                // One hour will already be removed from the victim in the DeathListener class
-                Countdown deadPlayerCountdown = gameState.getCountdown(victim.getUniqueId());
-                deadPlayerCountdown.removeTime(1);
+                if (gameState.getBoogeymen().contains(responsiblePlayer)) {
+                    // Additional time for boogeyman and remove from boogeyman duties
+                    attackerCountdown.addTime(0, 30);
+                    gameState.removeBoogeyman(responsiblePlayer);
+                    boogeykill = true;
+                }
             }
+        }
+
+        if (boogeykill) {
+            // We add one hour to the hour already be removed from the victim in the DeathListener
+            // class
+            Countdown deadPlayerCountdown = gameState.getCountdown(victim.getUniqueId());
+            deadPlayerCountdown.removeTime(1);
         }
     }
 }
