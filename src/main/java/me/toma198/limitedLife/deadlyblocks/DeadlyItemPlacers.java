@@ -59,29 +59,36 @@ public class DeadlyItemPlacers {
     }
 
     public void removeExplosive(Block tnt) {
+        // Use index as remove might be erroneous because block changes
+        int i = 0;
         for (BlockPlacer blockPlacer : tntBlocksPlaced) {
             if (blockPlacer.equals(tnt)) {
-                tntBlocksPlaced.remove(blockPlacer);
+                tntBlocksPlaced.remove(i);
                 break;
             }
+            i++;
         }
     }
 
     public void removeExplosive(Entity tntMinecart) {
+        int i = 0;
         for (EntityPlacer entityPlacer : tntMinecartsPlaced) {
             if (entityPlacer.equals(tntMinecart)) {
-                tntMinecartsPlaced.remove(tntMinecart);
+                tntMinecartsPlaced.remove(i);
                 break;
             }
+            i++;
         }
     }
 
     public void removeDripstone(Block dripstone) {
+        int i = 0;
         for (BlockPlacer blockPlacer : dripstonePlaced) {
             if (blockPlacer.equals(dripstone)) {
-                dripstonePlaced.remove(blockPlacer);
+                dripstonePlaced.remove(i);
                 break;
             }
+            i++;
         }
     }
 
