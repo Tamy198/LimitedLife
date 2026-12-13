@@ -66,4 +66,8 @@ public class GameState implements ConversionObserver {
         countdown.addObserver(this);
         countdowns.put(playerId, countdown);
     }
+
+    public boolean isCountdownEmpty() {
+        return countdowns.isEmpty();
+    }
 }

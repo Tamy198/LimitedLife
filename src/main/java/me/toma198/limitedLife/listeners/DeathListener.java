@@ -41,6 +41,10 @@ public class DeathListener implements Listener {
 
     @EventHandler
     public void onDeathEvent(PlayerDeathEvent event) {
+        if (gameState.isCountdownEmpty()) {
+            return;
+        }
+
         // Subtract time from dead player
         UUID deadPlayerId = event.getPlayer().getUniqueId();
         Countdown deadPlayerCountdown = gameState.getCountdown(deadPlayerId);

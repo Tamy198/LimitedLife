@@ -26,14 +26,14 @@ public class KillListener implements Listener {
 
     @EventHandler
     public void onDamageEvent(EntityDamageByEntityEvent event) {
-        Entity attacker = event.getDamager();
-
         // Exit if listener picks up tnt minecart as the event entity to avoid erroneous null
-        // behaviour with victim.getHealth()
-        if (!event.getEntity().getType().equals(EntityType.PLAYER)) {
+        // behaviour with victim.getHealth() or the countdowns aren't running
+        if (!event.getEntity().getType().equals(EntityType.PLAYER)
+                || gameState.isCountdownEmpty()) {
             return;
         }
 
+        Entity attacker = event.getDamager();
         Player victim = Bukkit.getPlayer(event.getEntity().getUniqueId());
 
         boolean victimDeath = (victim.getHealth() - event.getDamage()) <= 0;
