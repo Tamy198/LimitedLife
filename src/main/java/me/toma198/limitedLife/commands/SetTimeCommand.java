@@ -33,14 +33,14 @@ public class SetTimeCommand {
                     .then(Commands.argument("hours", DoubleArgumentType.doubleArg())
                             // give the player their time, even if the game hasn't stated yet
                             .executes(context -> {
-                                return selectTarget(context, gameState,
+                                return setTime(context, gameState,
                                         StringArgumentType.getString(context, "target"),
                                         DoubleArgumentType.getDouble(context, "hours"));
                             }))
                 ).build();
     }
 
-    private static int selectTarget(CommandContext<CommandSourceStack> context,
+    private static int setTime(CommandContext<CommandSourceStack> context,
                                     GameState gameState, String name, double hours) {
         if (!(context.getSource().getExecutor() instanceof Player)) {
             context.getSource().getSender().sendMessage(

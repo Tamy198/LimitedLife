@@ -1,6 +1,7 @@
 package me.toma198.limitedLife;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import me.toma198.limitedLife.commands.AddTimeCommand;
 import me.toma198.limitedLife.commands.BoogeymanCommand;
 import me.toma198.limitedLife.commands.SetTimeCommand;
 import me.toma198.limitedLife.commands.StartCommand;
@@ -27,7 +28,12 @@ public final class LimitedLife extends JavaPlugin {
         registerCommand("start", new StartCommand(scheduler, this, gameState));
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            event.registrar().register(SetTimeCommand.create(gameState));
+            event.registrar().register(SetTimeCommand.create(gameState),
+                    "Pass a player's username as the target argument and the hours your setting " +
+                            "for them");
+            event.registrar().register(AddTimeCommand.create(gameState),
+                    "Pass a player's username as the target argument and the hours your adding " +
+                            "(including negative for substraction) to their clock");
         });
 
         getServer().getPluginManager().registerEvents(new DeathListener(gameState, storage), this);
