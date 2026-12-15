@@ -9,6 +9,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
 
+import java.util.UUID;
+
 public class StartCommand implements BasicCommand {
     private final Plugin plugin;
     private final BukkitScheduler scheduler;
@@ -25,8 +27,13 @@ public class StartCommand implements BasicCommand {
         int secondsRemaining = 24 * 60 * 60;
 
         for (Player player : Bukkit.getOnlinePlayers()) {
-            Countdown countdown = new Countdown(secondsRemaining, player.getUniqueId());
-            gameState.addCountdown(player.getUniqueId(), countdown);
+            UUID playerId = player.getUniqueId();
+
+            if (!gameState.hasCountdown(playerId)) {
+                gameState.addCountdown(playerId, new Countdown(secondsRemaining, playerId));
+            }
+
+            Countdown countdown = gameState.getCountdown(playerId);
             scheduler.runTaskTimer(plugin, countdown, 0, 20);
         }
     }
