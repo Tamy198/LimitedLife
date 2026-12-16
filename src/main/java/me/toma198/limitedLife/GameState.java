@@ -39,6 +39,7 @@ public class GameState implements ConversionObserver {
     }
 
     public void addBoogeymen(Collection<UUID> boogeymen) {
+        this.boogeymen.clear();
         this.boogeymen.addAll(boogeymen);
     }
 

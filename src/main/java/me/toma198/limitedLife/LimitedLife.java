@@ -1,10 +1,7 @@
 package me.toma198.limitedLife;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import me.toma198.limitedLife.commands.AddTimeCommand;
-import me.toma198.limitedLife.commands.BoogeymanCommand;
-import me.toma198.limitedLife.commands.SetTimeCommand;
-import me.toma198.limitedLife.commands.StartCommand;
+import me.toma198.limitedLife.commands.*;
 import me.toma198.limitedLife.deadlyblocks.DeadlyItemPlacers;
 import me.toma198.limitedLife.listeners.*;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -25,6 +22,7 @@ public final class LimitedLife extends JavaPlugin {
         GameState gameState = new GameState(this);
 
         registerCommand("boogeyman", List.of("b"), new BoogeymanCommand(this, gameState));
+        registerCommand("reveal", "reveal the boogeymen", new RevealCommand(gameState));
         registerCommand("start", new StartCommand(scheduler, this, gameState));
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
