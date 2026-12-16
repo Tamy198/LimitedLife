@@ -20,10 +20,8 @@ public class DestroyListener implements Listener {
         Material material = event.getBlock().getBlockData().getMaterial();
 
         if (material.toString().equals("TNT")) {
-            System.out.println("Should remove tnt: " + event.getBlock().getLocation());
             storage.removeExplosive(event.getBlock());
         } else if (material.toString().equals("POINTED_DRIPSTONE")) {
-            System.out.println("Should remove dripstone: " + event.getBlock().getLocation());
             storage.removeDripstone(event.getBlock());
         }
     }

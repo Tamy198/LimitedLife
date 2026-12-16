@@ -1,7 +1,5 @@
 package me.toma198.limitedLife.listeners;
 
-import me.toma198.limitedLife.GameState;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -21,7 +19,6 @@ public class RespawnListener implements Listener {
         Player player = event.getPlayer();
         Location location = player.getLocation();
 
-        // TODO: if player time is out after death, run conversion
         // Delay teleportation to where they died until after the player respawns relative to
         // the client if running conversion
         /*

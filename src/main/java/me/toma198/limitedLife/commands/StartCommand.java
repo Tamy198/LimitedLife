@@ -24,7 +24,7 @@ public class StartCommand implements BasicCommand {
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
-        int secondsRemaining = 24 * 60 * 60;
+        int secondsRemaining = 22 * 60 * 60;
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID playerId = player.getUniqueId();

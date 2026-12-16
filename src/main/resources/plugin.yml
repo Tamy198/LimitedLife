@@ -1,6 +1,6 @@
 name: LimitedLife
 description: Fan made limited life plugin
-version: '1.1'
+version: '1.2'
 
 main: me.toma198.limitedLife.LimitedLife
 api-version: '26.3'

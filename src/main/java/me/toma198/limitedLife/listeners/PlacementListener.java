@@ -26,13 +26,10 @@ public class PlacementListener implements Listener {
         Block block = event.getBlock();
         Material material = block.getBlockData().getMaterial();
 
-        System.out.println("Material: " + material);
-
         UUID placer = event.getPlayer().getUniqueId();
 
         if (material.toString().equals("TNT")) {
             BlockPlacer blockPlacer = new BlockPlacer(block, placer);
-            System.out.println("Placed tnt");
             storage.addTnt(blockPlacer);
         } else if (material.toString().equals("POINTED_DRIPSTONE")) {
             storage.addDripstone(new BlockPlacer(block, placer));
@@ -46,10 +43,6 @@ public class PlacementListener implements Listener {
         EntityPlacer entityPlacer = new EntityPlacer(entity, event.getPlayer().getUniqueId());
         if (entity.getType().equals(EntityType.TNT_MINECART)) {
             storage.addTntMinecart(entityPlacer);
-        }
-
-        for (EntityPlacer e : storage.getTntMinecartPlaced()) {
-            System.out.println(e);
         }
     }
 }

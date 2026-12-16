@@ -1,24 +1,27 @@
 package me.toma198.limitedLife.name;
 
-import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.scoreboard.Criteria;
+import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.ScoreboardManager;
 import org.bukkit.scoreboard.Team;
 
 public class NameTag {
-    public static void setNameTagColour() {
-        ScoreboardManager manager = Bukkit.getScoreboardManager();
+    public static void setNameTagColour(Player player, NamedTextColor colour) {
+        Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
 
-        Scoreboard scoreboard = manager.getMainScoreboard();
+        // Find or create a team for the respective colours
+        Team team = scoreboard.getTeam(colour.name());
+        if (team == null) {
+            team = scoreboard.registerNewTeam(colour.name());
 
-        scoreboard.registerNewObjective("name_tag_colouring", Criteria.TRIGGER, Component.text(""));
-
-        // Find or create a team for each colour
-        Team purple = scoreboard.getTeam("purple");
-        if (purple == null) {
-            purple = scoreboard.registerNewTeam("purple");
+            // Set the team's colour
+            team.color(colour);
         }
+
+        team.addEntry(player.getName());
+
+        // Make sure the player sees the updated scoreboard
+        player.setScoreboard(scoreboard);
     }
 }

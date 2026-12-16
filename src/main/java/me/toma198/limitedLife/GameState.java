@@ -42,13 +42,11 @@ public class GameState implements ConversionObserver {
         this.boogeymen.addAll(boogeymen);
     }
 
-    // Returns false if it does not match any player in the boogeymen list
-    public boolean removeBoogeyman(UUID boogeyman) {
+    public void removeBoogeyman(UUID boogeyman) {
         if (!boogeymen.contains(boogeyman)) {
-            return false;
+            return;
         }
         boogeymen.remove(boogeyman);
-        return true;
     }
 
     @Override

@@ -12,9 +12,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.UUID;
 
 public class Conversion {
-    // TODO: rmb to turn back to 5 minutes
     // In seconds
-    private static final int CONVERSION_DURATION = 15;
+    private static final int CONVERSION_DURATION = 300;
     private static final int TICKS_PER_SECOND = 20;
 
     private final GameState gameState;

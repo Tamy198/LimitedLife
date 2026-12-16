@@ -1,8 +1,7 @@
 package me.toma198.limitedLife.clock;
 
-import me.toma198.limitedLife.GameState;
-import me.toma198.limitedLife.elimination.Conversion;
 import me.toma198.limitedLife.elimination.ConversionObserver;
+import me.toma198.limitedLife.name.NameTag;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -27,7 +26,7 @@ public class Countdown implements Consumer<BukkitTask> {
     private int secondsRemaining;
     private final UUID playerId;
 
-    private NamedTextColor colour;
+    private NamedTextColor colour = NamedTextColor.WHITE;
 
     public Countdown(int seconds, UUID playerId) {
         this.secondsRemaining = seconds;
@@ -95,8 +94,6 @@ public class Countdown implements Consumer<BukkitTask> {
             return;
         }
 
-        NamedTextColor previousColour = colour;
-
         secondsRemaining--;
         updateColour();
 
@@ -105,24 +102,28 @@ public class Countdown implements Consumer<BukkitTask> {
         String timer = timerFormattedString(secondsRemaining);
         audience.sendActionBar(Component.text(timer).color(colour));
 
-        if (!previousColour.equals(colour)) {
-            // notify colour observers of change
-        }
-
         if (secondsRemaining <= 0) {
             notifyObservers();
-
             task.cancel();
         }
     }
 
     private void updateColour() {
-        if (secondsRemaining <= RED_HOURS * SECONDS_PER_HOUR) {
+        NamedTextColor prevColour = colour;
+
+        if (secondsRemaining <= 0) {
+            colour = NamedTextColor.GRAY;
+        } else if (secondsRemaining <= RED_HOURS * SECONDS_PER_HOUR) {
             colour = NamedTextColor.RED;
         } else if (secondsRemaining <= YELLOW_HOURS * SECONDS_PER_HOUR) {
             colour = NamedTextColor.YELLOW;
         } else {
             colour = NamedTextColor.DARK_PURPLE;
+        }
+
+        if (!prevColour.equals(colour)) {
+            // Update name colour upon colour change
+            NameTag.setNameTagColour(Bukkit.getPlayer(playerId), colour);
         }
     }
 
