@@ -19,6 +19,7 @@ public class SetTimeCommand {
     private static final int SECONDS_PER_HOUR = 3600;
 
     public static LiteralCommandNode<CommandSourceStack> create(GameState gameState) {
+        // Used to set the time of one player unlike start which tells the timers to start ticking
         return Commands.literal("settime")
                 .then(Commands.argument("target", StringArgumentType.word())
                         // Suggest the name of all the players

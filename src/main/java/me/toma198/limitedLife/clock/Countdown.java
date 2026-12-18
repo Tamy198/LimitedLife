@@ -28,6 +28,8 @@ public class Countdown implements Consumer<BukkitTask> {
 
     private NamedTextColor colour = NamedTextColor.WHITE;
 
+    private BukkitTask task;
+
     public Countdown(int seconds, UUID playerId) {
         this.secondsRemaining = seconds;
         this.playerId = playerId;
@@ -84,13 +86,23 @@ public class Countdown implements Consumer<BukkitTask> {
         secondsRemaining -= hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;
     }
 
+    public void cancelCountdown() {
+        // Do not try to cancel if the timer has never been started
+        if (!(task == null)) {
+            System.out.println("Task cancelled");
+            task.cancel();
+        }
+    }
+
     @Override
     public void accept(BukkitTask task) {
+        this.task = task;
+
         if (Bukkit.getPlayer(playerId) == null) {
+            secondsRemaining--;
+            updateColour();
+
             // To protect against error when the player leaves the server
-            System.out.println("player id is: " + playerId);
-            System.out.println("player is null");
-            task.cancel();
             return;
         }
 
