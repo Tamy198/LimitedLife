@@ -23,7 +23,6 @@ public final class LimitedLife extends JavaPlugin {
 
         registerCommand("boogeyman", List.of("b"), new BoogeymanCommand(this, gameState));
         registerCommand("reveal", "reveal the boogeymen", new RevealCommand(gameState));
-        registerCommand("start", new StartCommand(scheduler, this, gameState));
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(SetTimeCommand.create(gameState),
@@ -32,6 +31,8 @@ public final class LimitedLife extends JavaPlugin {
             event.registrar().register(AddTimeCommand.create(gameState),
                     "Pass a player's username as the target argument and the hours your adding " +
                             "(including negative for substraction) to their clock");
+            event.registrar().register(StartCommand.create(scheduler, this, gameState),
+                    "Start every player's timer with a default timer if they don't have any timer");
         });
 
         getServer().getPluginManager().registerEvents(new DeathListener(gameState, storage), this);

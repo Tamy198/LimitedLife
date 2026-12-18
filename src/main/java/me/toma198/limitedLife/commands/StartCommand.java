@@ -1,8 +1,11 @@
 package me.toma198.limitedLife.commands;
 
 import com.mojang.brigadier.Command;
-import io.papermc.paper.command.brigadier.BasicCommand;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import me.toma198.limitedLife.GameState;
 import me.toma198.limitedLife.clock.Countdown;
 import net.kyori.adventure.text.Component;
@@ -13,33 +16,35 @@ import org.bukkit.scheduler.BukkitScheduler;
 
 import java.util.UUID;
 
-public class StartCommand implements BasicCommand {
-    private final Plugin plugin;
-    private final BukkitScheduler scheduler;
-    private final GameState gameState;
+public class StartCommand {
+    private static final int SECONDS_PER_HOUR = 3600;
 
-    public StartCommand(BukkitScheduler scheduler, Plugin plugin, GameState gameState) {
-        this.scheduler = scheduler;
-        this.plugin = plugin;
-        this.gameState = gameState;
+    public static LiteralCommandNode<CommandSourceStack> create(BukkitScheduler scheduler,
+                                                                Plugin plugin,
+                                                                GameState gameState) {
+        return Commands.literal("start")
+                .then(Commands.argument("hours", DoubleArgumentType.doubleArg(0))
+                // give the player their time, even if the game hasn't stated yet
+                .executes(context -> {
+                    return setTime(context, gameState,
+                            DoubleArgumentType.getDouble(context, "hours"), scheduler, plugin);
+                })).build();
     }
 
-    @Override
-    public void execute(CommandSourceStack source, String[] args) {
-        if (!(source.getExecutor() instanceof Player)) {
-            source.getSender().sendMessage(
+    private static int setTime(CommandContext<CommandSourceStack> context, GameState gameState,
+                               double hours, BukkitScheduler scheduler, Plugin plugin) {
+        if (!(context.getSource().getExecutor() instanceof Player)) {
+            context.getSource().getSender().sendMessage(
                     Component.text("Only players can send commands"));
-            return;
+            return Command.SINGLE_SUCCESS;
         }
 
-        int secondsRemaining = 19 * 60 * 60;
+        int secondsRemaining = (int) hours * 60 * 60;
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID playerId = player.getUniqueId();
-            System.out.println("Id: " + playerId);
 
             if (!gameState.hasCountdown(playerId)) {
-                System.out.println("Doesn't have countdown");
                 Countdown countdown = new Countdown(secondsRemaining, playerId);
                 gameState.addCountdown(playerId, countdown);
 
@@ -62,5 +67,6 @@ public class StartCommand implements BasicCommand {
 
             scheduler.runTaskTimer(plugin, newCountdown, 0, 20);
         }
+        return Command.SINGLE_SUCCESS;
     }
 }
