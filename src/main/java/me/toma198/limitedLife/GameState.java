@@ -38,6 +38,10 @@ public class GameState implements ConversionObserver {
         return countdowns.get(playerId);
     }
 
+    public List<Countdown> getCountdowns() {
+        return new ArrayList<>(countdowns.values());
+    }
+
     public void addBoogeymen(Collection<UUID> boogeymen) {
         this.boogeymen.clear();
         this.boogeymen.addAll(boogeymen);

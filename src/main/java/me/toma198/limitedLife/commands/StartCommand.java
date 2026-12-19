@@ -39,7 +39,7 @@ public class StartCommand {
             return Command.SINGLE_SUCCESS;
         }
 
-        int secondsRemaining = (int) hours * 60 * 60;
+        int secondsRemaining = (int) (hours * SECONDS_PER_HOUR);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID playerId = player.getUniqueId();
@@ -57,7 +57,6 @@ public class StartCommand {
             // replace it in the game state so we don't have multiple countdowns
             Countdown newCountdown = new Countdown(
                     gameState.getCountdown(playerId).getSecondsRemaining(), playerId);
-            System.out.println("Seconds: " + gameState.getCountdown(playerId).getSecondsRemaining());
 
             // Cancel the task after we know a task has been assigned
             Countdown oldCountdown = gameState.getCountdown(playerId);
@@ -67,6 +66,12 @@ public class StartCommand {
 
             scheduler.runTaskTimer(plugin, newCountdown, 0, 20);
         }
+
+        // Unpause offline players as well
+        for (Countdown countdown : gameState.getCountdowns()) {
+            countdown.unpause();
+        }
+
         return Command.SINGLE_SUCCESS;
     }
 }

@@ -7,6 +7,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 public class MovementListener implements Listener {
+    // When jumping from ground, the player will have some negative velocity when landing
+    private static final double POSSIBLE_FALLING_THRESHOLD = -0.1;
+
     private final GameState gameState;
 
     public MovementListener(GameState gameState) {
@@ -18,7 +21,8 @@ public class MovementListener implements Listener {
         // Prevent movement when being converted
         Player player = event.getPlayer();
         if (gameState.getConversionList().contains(player.getUniqueId())
-                && player.getVelocity().getY() >= 0) {
+                && player.getVelocity().getY() >= POSSIBLE_FALLING_THRESHOLD) {
+            event.setTo(event.getFrom());
             event.setCancelled(true);
         }
     }

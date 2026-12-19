@@ -28,9 +28,12 @@ public class Countdown implements Consumer<BukkitTask> {
 
     private NamedTextColor colour = NamedTextColor.WHITE;
 
+    private boolean isPaused = false;
+
     private BukkitTask task;
 
     public Countdown(int seconds, UUID playerId) {
+        // Must start with seconds remaining
         this.secondsRemaining = seconds;
         this.playerId = playerId;
         updateColour();
@@ -86,10 +89,17 @@ public class Countdown implements Consumer<BukkitTask> {
         secondsRemaining -= hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;
     }
 
+    public void pause() {
+        isPaused = true;
+    }
+
+    public void unpause() {
+        isPaused = false;
+    }
+
     public void cancelCountdown() {
         // Do not try to cancel if the timer has never been started
         if (!(task == null)) {
-            System.out.println("Task cancelled");
             task.cancel();
         }
     }
@@ -99,15 +109,13 @@ public class Countdown implements Consumer<BukkitTask> {
         this.task = task;
 
         if (Bukkit.getPlayer(playerId) == null) {
-            secondsRemaining--;
-            updateColour();
+            updates();
 
             // To protect against error when the player leaves the server
             return;
         }
 
-        secondsRemaining--;
-        updateColour();
+        updates();
 
         Audience audience = Audience.audience(Bukkit.getPlayer(playerId));
 
@@ -117,6 +125,13 @@ public class Countdown implements Consumer<BukkitTask> {
         if (secondsRemaining <= 0) {
             notifyObservers();
             task.cancel();
+        }
+    }
+
+    private void updates() {
+        if (!isPaused) {
+            secondsRemaining--;
+            updateColour();
         }
     }
 

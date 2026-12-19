@@ -13,7 +13,7 @@ import java.util.UUID;
 
 public class Conversion {
     // In seconds
-    private static final int CONVERSION_DURATION = 300;
+    private static final int CONVERSION_DURATION = 60;
     private static final int TICKS_PER_SECOND = 20;
 
     private final GameState gameState;

@@ -23,6 +23,7 @@ public final class LimitedLife extends JavaPlugin {
 
         registerCommand("boogeyman", List.of("b"), new BoogeymanCommand(this, gameState));
         registerCommand("reveal", "reveal the boogeymen", new RevealCommand(gameState));
+        registerCommand("pause", "pause the timers", new PauseCommand(gameState));
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(SetTimeCommand.create(gameState),
@@ -36,7 +37,7 @@ public final class LimitedLife extends JavaPlugin {
         });
 
         getServer().getPluginManager().registerEvents(new DeathListener(gameState, storage), this);
-        getServer().getPluginManager().registerEvents(new RespawnListener(this), this);
+        getServer().getPluginManager().registerEvents(new RespawnListener(this, gameState), this);
 
         getServer().getPluginManager().registerEvents(new JumpListener(gameState), this);
         getServer().getPluginManager().registerEvents(new MovementListener(gameState), this);
