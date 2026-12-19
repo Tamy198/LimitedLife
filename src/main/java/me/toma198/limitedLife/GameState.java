@@ -1,6 +1,7 @@
 package me.toma198.limitedLife;
 
 import me.toma198.limitedLife.clock.Countdown;
+import me.toma198.limitedLife.clock.GameCountdown;
 import me.toma198.limitedLife.elimination.Conversion;
 import me.toma198.limitedLife.elimination.ConversionObserver;
 import org.bukkit.plugin.Plugin;
@@ -17,6 +18,9 @@ public class GameState implements ConversionObserver {
     // Map the players to their countdown so we can get O(1) lookup whilst maintaining some amount
     // of encapsulation and duplicate prevention
     private final Map<UUID, Countdown> countdowns;
+
+    private GameCountdown gameCountdown = null;
+    private int startingTime;
 
     public GameState(Plugin plugin) {
         this.plugin = plugin;
@@ -40,6 +44,20 @@ public class GameState implements ConversionObserver {
 
     public List<Countdown> getCountdowns() {
         return new ArrayList<>(countdowns.values());
+    }
+
+    public int getGameTimer() {
+        return gameCountdown.getSecondsRemaining();
+    }
+
+    public int getSessionDuration() {
+        return startingTime - gameCountdown.getSecondsRemaining();
+    }
+
+    public void setGameCountdown(GameCountdown gameCountdown) {
+        // Calculate the starting time here to ensure encapsulation and decrease coupling
+        this.gameCountdown = gameCountdown;
+        this.startingTime = gameCountdown.getSecondsRemaining();
     }
 
     public void addBoogeymen(Collection<UUID> boogeymen) {
@@ -75,5 +93,17 @@ public class GameState implements ConversionObserver {
 
     public boolean hasCountdown(UUID playerId) {
         return countdowns.containsKey(playerId);
+    }
+
+    public boolean hasGameCountdown() {
+        return !(gameCountdown == null);
+    }
+
+    public void pauseGameCountdown() {
+        gameCountdown.pause();
+    }
+
+    public void unpauseGameCountdown() {
+        gameCountdown.unpause();
     }
 }

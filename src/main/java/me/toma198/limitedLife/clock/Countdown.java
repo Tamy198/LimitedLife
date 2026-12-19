@@ -61,32 +61,48 @@ public class Countdown implements Consumer<BukkitTask> {
         return colour;
     }
 
+    public boolean paused() {
+        return isPaused;
+    }
+
     public void setSecondsRemaining(int seconds) {
         this.secondsRemaining = seconds;
     }
 
     public void addTime(int hours) {
-        secondsRemaining += hours * SECONDS_PER_HOUR;
+        if (!isPaused) {
+            secondsRemaining += hours * SECONDS_PER_HOUR;
+        }
     }
 
     public void addTime(int hours, int minutes) {
-        secondsRemaining += hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE;
+        if (!isPaused) {
+            secondsRemaining += hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE;
+        }
     }
 
     public void addTime(int hours, int minutes, int seconds) {
-        secondsRemaining += hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;
+        if (!isPaused) {
+            secondsRemaining += hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;
+        }
     }
 
     public void removeTime(int hours) {
-        secondsRemaining -= hours * SECONDS_PER_HOUR;
+        if (!isPaused) {
+            secondsRemaining -= hours * SECONDS_PER_HOUR;
+        }
     }
 
     public void removeTime(int hours, int minutes) {
-        secondsRemaining -= hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE;
+        if (!isPaused) {
+            secondsRemaining -= hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE;
+        }
     }
 
     public void removeTime(int hours, int minutes, int seconds) {
-        secondsRemaining -= hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;
+        if (!isPaused) {
+            secondsRemaining -= hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;
+        }
     }
 
     public void pause() {

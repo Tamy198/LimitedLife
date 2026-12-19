@@ -17,5 +17,7 @@ public class PauseCommand implements BasicCommand {
         for (Countdown countdown : gameState.getCountdowns()) {
             countdown.pause();
         }
+
+        gameState.pauseGameCountdown();
     }
 }

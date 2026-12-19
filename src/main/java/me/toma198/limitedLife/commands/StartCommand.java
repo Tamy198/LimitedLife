@@ -8,6 +8,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import me.toma198.limitedLife.GameState;
 import me.toma198.limitedLife.clock.Countdown;
+import me.toma198.limitedLife.clock.GameCountdown;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -17,6 +18,8 @@ import org.bukkit.scheduler.BukkitScheduler;
 import java.util.UUID;
 
 public class StartCommand {
+    private static int timesExexcuted = 0;
+
     private static final int SECONDS_PER_HOUR = 3600;
 
     public static LiteralCommandNode<CommandSourceStack> create(BukkitScheduler scheduler,
@@ -39,32 +42,22 @@ public class StartCommand {
             return Command.SINGLE_SUCCESS;
         }
 
+        timesExexcuted++;
+
         int secondsRemaining = (int) (hours * SECONDS_PER_HOUR);
 
+        int playersWithoutCountdown = 0;
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID playerId = player.getUniqueId();
 
             if (!gameState.hasCountdown(playerId)) {
+                playersWithoutCountdown++;
+
                 Countdown countdown = new Countdown(secondsRemaining, playerId);
                 gameState.addCountdown(playerId, countdown);
 
                 scheduler.runTaskTimer(plugin, countdown, 0, 20);
-                continue;
             }
-
-            // We want to keep the timer running when players leave so that when they rejoin, we
-            // can get that timer's countdown time, cancel that task (as it's no longer showing) and
-            // replace it in the game state so we don't have multiple countdowns
-            Countdown newCountdown = new Countdown(
-                    gameState.getCountdown(playerId).getSecondsRemaining(), playerId);
-
-            // Cancel the task after we know a task has been assigned
-            Countdown oldCountdown = gameState.getCountdown(playerId);
-            oldCountdown.cancelCountdown();
-
-            gameState.addCountdown(playerId, newCountdown);
-
-            scheduler.runTaskTimer(plugin, newCountdown, 0, 20);
         }
 
         // Unpause offline players as well
@@ -72,6 +65,17 @@ public class StartCommand {
             countdown.unpause();
         }
 
+        // Register the game's timer to track how long the session has lasted
+        if (playersWithoutCountdown > 0 || timesExexcuted == 1) {
+            // but only if every player lacks a timer or the session has yet to start
+            GameCountdown gameCountdown = new GameCountdown(secondsRemaining);
+            gameState.setGameCountdown(gameCountdown);
+
+            scheduler.runTaskTimer(plugin, gameCountdown, 0, 20);
+            return Command.SINGLE_SUCCESS;
+        }
+
+        gameState.unpauseGameCountdown();
         return Command.SINGLE_SUCCESS;
     }
 }
