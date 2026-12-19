@@ -4,7 +4,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -17,6 +16,8 @@ import org.bukkit.potion.PotionEffectType;
 public class IllegalBehaviourListener implements Listener {
     private static final int TICKS_PER_SECOND = 20;
     private static final int DURATION = 300;
+
+    private static final int PADDING_LENGTH = 12;
 
     @EventHandler
     public void onBookshelfPlacement(BlockPlaceEvent event) {
@@ -47,4 +48,29 @@ public class IllegalBehaviourListener implements Listener {
             player.sendMessage(Component.text("That is illegal. Your location is revealed:)"));
         }
     }
+
+    @EventHandler
+    public void onStrengthTwoBrew(BrewEvent event) {
+        for (ItemStack itemStack : event.getResults()) {
+            if (itemStack.getItemMeta() == null) {
+                // No potion in that slot
+                continue;
+            }
+
+            String potionInfo = itemStack.getItemMeta().toString();
+            String potionName = potionInfo.substring(potionInfo.indexOf("potion-type="))
+                    .substring(PADDING_LENGTH);
+
+            if (potionName.equals("minecraft:strong_strength}")) {
+                event.setCancelled(true);
+            }
+        }
+    }
+
+    /*
+    @EventHandler
+    public void onZombieVillagerCuring(Event) {
+
+    }
+     */
 }
