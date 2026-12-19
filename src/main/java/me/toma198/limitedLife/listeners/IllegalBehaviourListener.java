@@ -1,0 +1,50 @@
+package me.toma198.limitedLife.listeners;
+
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.inventory.BrewEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+
+public class IllegalBehaviourListener implements Listener {
+    private static final int TICKS_PER_SECOND = 20;
+    private static final int DURATION = 300;
+
+    @EventHandler
+    public void onBookshelfPlacement(BlockPlaceEvent event) {
+        Block block = event.getBlock();
+        Material material = block.getBlockData().getMaterial();
+
+        if (material.toString().equals("BOOKSHELF")) {
+            event.setCancelled(true);
+
+            Player player = event.getPlayer();
+            player.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,
+                    TICKS_PER_SECOND * DURATION, 255, true, true));
+            player.sendMessage(Component.text("That is illegal. Your location is revealed:)"));
+        }
+    }
+
+    @EventHandler
+    public void onNetheriteMined(BlockBreakEvent event) {
+        Block block = event.getBlock();
+        Material material = block.getBlockData().getMaterial();
+
+        if (material.toString().equals("ANCIENT_DEBRIS")) {
+            event.setCancelled(true);
+
+            Player player = event.getPlayer();
+            player.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,
+                    TICKS_PER_SECOND * DURATION, 255, true, true));
+            player.sendMessage(Component.text("That is illegal. Your location is revealed:)"));
+        }
+    }
+}

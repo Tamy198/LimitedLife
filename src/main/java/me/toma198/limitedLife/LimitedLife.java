@@ -49,6 +49,8 @@ public final class LimitedLife extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new DestroyListener(storage), this);
         getServer().getPluginManager().registerEvents(new TntIgnitionListener(storage), this);
         getServer().getPluginManager().registerEvents(new KillListener(gameState, storage), this);
+
+        getServer().getPluginManager().registerEvents(new IllegalBehaviourListener(), this);
     }
 
     @Override
