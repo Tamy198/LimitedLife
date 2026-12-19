@@ -9,6 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.BrewEvent;
+import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -67,10 +68,17 @@ public class IllegalBehaviourListener implements Listener {
         }
     }
 
-    /*
     @EventHandler
-    public void onZombieVillagerCuring(Event) {
+    public void onHarmingArrowCraft(CraftItemEvent event) {
+        ItemStack itemStack = event.getCurrentItem();
 
+        if (itemStack == null) {
+            return;
+        }
+
+        if (itemStack.toString().substring(0, itemStack.toString().length() - 5)
+                .equals("ItemStack{HARMING_ARROW")) {
+            event.setCancelled(true);
+        }
     }
-     */
 }
