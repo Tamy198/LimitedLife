@@ -17,6 +17,10 @@ public class GameCountdown implements Consumer<BukkitTask> {
         return secondsRemaining;
     }
 
+    public boolean countdownIsPaused() {
+        return isPaused;
+    }
+
     public void pause() {
         isPaused = true;
     }

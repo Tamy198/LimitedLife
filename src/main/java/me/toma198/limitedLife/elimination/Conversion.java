@@ -24,6 +24,7 @@ public class Conversion {
 
     public void conversion(UUID playerId, Plugin plugin) {
         Player player = Bukkit.getPlayer(playerId);
+        gameState.addToOut(playerId);
 
         // During the conversion to rogue agent, the player will be invincible and immobile
         Bukkit.getScheduler().runTaskLater(plugin, () -> {

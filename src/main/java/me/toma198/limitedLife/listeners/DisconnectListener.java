@@ -12,19 +12,20 @@ import org.bukkit.plugin.Plugin;
 
 public class DisconnectListener implements Listener {
     private final GameState gameState;
-    private final Plugin plugin;
+    private final NamespacedKey timeKey;
 
-    public DisconnectListener(GameState gameState, Plugin plugin) {
+    public DisconnectListener(GameState gameState, NamespacedKey timeKey) {
         this.gameState = gameState;
-        this.plugin = plugin;
+        this.timeKey = timeKey;
     }
 
     @EventHandler
     public void onDisconnect(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        PersistentDataContainer dataContainer = player.getPersistentDataContainer();
+        PersistentDataContainer pdc = player.getPersistentDataContainer();
+        int time = gameState.getCountdown(player.getUniqueId()).getSecondsRemaining();
 
-        dataContainer.set(new NamespacedKey(plugin, "time"), PersistentDataType.INTEGER,
-                gameState.getCountdown(player.getUniqueId()).getSecondsRemaining());
+        pdc.set(timeKey, PersistentDataType.INTEGER, time);
+        gameState.addDisconnect(player, time - gameState.getGameTimer());
     }
 }

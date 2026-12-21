@@ -46,17 +46,16 @@ public class StartCommand {
 
         int secondsRemaining = (int) (hours * SECONDS_PER_HOUR);
 
-        int playersWithoutCountdown = 0;
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID playerId = player.getUniqueId();
 
-            if (!gameState.hasCountdown(playerId)) {
-                playersWithoutCountdown++;
-
+            if (!gameState.hasCountdown(playerId) || gameState.isOut(playerId)) {
                 Countdown countdown = new Countdown(secondsRemaining, playerId);
                 gameState.addCountdown(playerId, countdown);
 
                 scheduler.runTaskTimer(plugin, countdown, 0, 20);
+
+                gameState.removeFromOut(playerId);
             }
         }
 
@@ -66,7 +65,7 @@ public class StartCommand {
         }
 
         // Register the game's timer to track how long the session has lasted
-        if (playersWithoutCountdown > 0 || timesExexcuted == 1) {
+        if (timesExexcuted == 1) {
             // but only if every player lacks a timer or the session has yet to start
             GameCountdown gameCountdown = new GameCountdown(secondsRemaining);
             gameState.setGameCountdown(gameCountdown);
