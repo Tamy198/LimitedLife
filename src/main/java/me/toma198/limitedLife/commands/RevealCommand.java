@@ -29,21 +29,7 @@ public class RevealCommand implements BasicCommand {
 
         Audience audience = Audience.audience(Bukkit.getOnlinePlayers());
 
-        List<UUID> boogeymen = gameState.getBoogeymen();
-
-        String reveal = "The " +
-                (boogeymen.size() > 1 ? "boogeymen are: " : "boogeyman is: ");
-        StringBuilder revealMessage = new StringBuilder(reveal);
-        for (UUID boogeyman : boogeymen) {
-            revealMessage.append(Bukkit.getPlayer(boogeyman).getName());
-            revealMessage.append(", ");
-        }
-
-        // Removes comma at the end of the list
-        if (revealMessage.lastIndexOf(",") != -1) {
-            revealMessage.deleteCharAt(revealMessage.lastIndexOf(","));
-        }
-
-        audience.sendMessage(Component.text(revealMessage.toString()).color(NamedTextColor.RED));
+        audience.sendMessage(Component.text(gameState.getBoogeymanRevealMessage())
+                .color(NamedTextColor.RED));
     }
 }

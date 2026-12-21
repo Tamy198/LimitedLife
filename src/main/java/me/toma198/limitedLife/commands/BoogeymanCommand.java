@@ -90,6 +90,24 @@ public class BoogeymanCommand implements BasicCommand {
                 }, 40L); // 2+2+2 second
             }, 40L); // 2+2 second delay
         }, 40L); // 2 second delay
+
+        // Construct reveal message now in case player's leave
+        String reveal = "The " +
+                (boogeymen.size() > 1 ? "boogeymen are: " : "boogeyman is: ");
+        StringBuilder revealMessage = new StringBuilder(reveal);
+        for (UUID boogeyman : boogeymen.stream().map(Entity::getUniqueId).toList()) {
+            if (!(Bukkit.getPlayer(boogeyman) == null)) {
+                revealMessage.append(Bukkit.getPlayer(boogeyman).getName());
+                revealMessage.append(", ");
+            }
+        }
+
+        // Removes comma at the end of the list
+        if (revealMessage.lastIndexOf(",") != -1) {
+            revealMessage.deleteCharAt(revealMessage.lastIndexOf(","));
+        }
+
+        gameState.setBoogeymanRevealMessage(revealMessage.toString());
     }
 
     private int randomSelection() {

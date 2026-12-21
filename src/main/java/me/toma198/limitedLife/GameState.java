@@ -17,6 +17,7 @@ public class GameState implements ConversionObserver {
     private final Map<Player, Integer> disconnectedPlayers;
 
     private final Set<UUID> boogeymen;
+    private String boogeymanReveal = "";
 
     private final Set<UUID> conversionList;
     private final Set<UUID> out;
@@ -69,10 +70,18 @@ public class GameState implements ConversionObserver {
         return startingTime - gameCountdown.getSecondsRemaining();
     }
 
+    public String getBoogeymanRevealMessage() {
+        return boogeymanReveal;
+    }
+
     public void setGameCountdown(GameCountdown gameCountdown) {
         // Calculate the starting time here to ensure encapsulation and decrease coupling
         this.gameCountdown = gameCountdown;
         this.startingTime = gameCountdown.getSecondsRemaining();
+    }
+
+    public void setBoogeymanRevealMessage(String revealMessage) {
+        boogeymanReveal = revealMessage;
     }
 
     public void addDisconnect(Player player, int timeAhead) {
