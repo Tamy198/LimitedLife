@@ -51,6 +51,9 @@ public class GameState implements ConversionObserver {
     }
 
     public int getSessionDuration() {
+        if (gameCountdown == null) {
+            return 0;
+        }
         return startingTime - gameCountdown.getSecondsRemaining();
     }
 

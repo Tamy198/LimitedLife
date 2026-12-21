@@ -29,9 +29,12 @@ public class JoinListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         // No point adding a timer to the joining player if the session isn't running
+        /*
         if (!gameState.hasGameCountdown()) {
+            System.out.println("No game countdown");
             return;
         }
+         */
 
         UUID playerId = event.getPlayer().getUniqueId();
 
@@ -44,18 +47,28 @@ public class JoinListener implements Listener {
             Countdown countdown;
 
             NamespacedKey key = new NamespacedKey(plugin, "time");
+            System.out.println(key);
+            System.out.println(dataContainer.has(key));
+            System.out.println(dataContainer);
             if (dataContainer.has(key)) {
                 System.out.println("Has time saved to player");
 
                 int secondsRemaining = dataContainer.get(key, PersistentDataType.INTEGER)
                         - gameState.getSessionDuration();
+                System.out.println(dataContainer.get(key, PersistentDataType.INTEGER));
 
                 countdown = new Countdown(secondsRemaining, playerId);
-            } else {
+            } else if (gameState.hasGameCountdown()) {
                 countdown = new Countdown(gameState.getGameTimer(), playerId);
+            } else {
+                return;
             }
 
             gameState.addCountdown(playerId, countdown);
+
+            if (!gameState.hasGameCountdown()) {
+                countdown.pause();
+            }
 
             scheduler.runTaskTimer(plugin, countdown, 0, 20);
             return;
@@ -70,7 +83,7 @@ public class JoinListener implements Listener {
         oldCountdown.cancelCountdown();
 
         // Maintain continuity of pauses
-        if (oldCountdown.paused()) {
+        if (oldCountdown.paused() || !gameState.hasGameCountdown()) {
             newCountdown.pause();
         }
 

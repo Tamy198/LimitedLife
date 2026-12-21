@@ -11,6 +11,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.inventory.ItemStack;
@@ -78,6 +79,18 @@ public class IllegalBehaviourListener implements Listener {
                 audience.sendMessage(Component.text("SOMEONE is trying TO brew AN illegal potion, " +
                                 "slime them out").color(NamedTextColor.RED));
             }
+        }
+    }
+
+    @EventHandler
+    public void onZombieVillagerTransformation(EntityTransformEvent event) {
+        if (event.getTransformedEntity().getType().toString().equals("VILLAGER")
+                && event.getTransformReason().toString().equals("CURED")) {
+            event.setCancelled(true);
+
+            Audience audience = Audience.audience(Bukkit.getOnlinePlayers());
+            audience.sendMessage(Component.text("SOMEONE is TRYING to cure a villager, " +
+                    "slime them out").color(NamedTextColor.RED));
         }
     }
 }
