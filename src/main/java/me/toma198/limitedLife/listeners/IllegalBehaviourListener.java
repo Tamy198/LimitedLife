@@ -1,6 +1,9 @@
 package me.toma198.limitedLife.listeners;
 
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -53,6 +56,8 @@ public class IllegalBehaviourListener implements Listener {
     @EventHandler
     public void onStrengthTwoBrew(BrewEvent event) {
         for (ItemStack itemStack : event.getResults()) {
+            System.out.println(itemStack.getItemMeta());
+
             if (itemStack.getItemMeta() == null) {
                 // No potion in that slot
                 continue;
@@ -62,23 +67,17 @@ public class IllegalBehaviourListener implements Listener {
             String potionName = potionInfo.substring(potionInfo.indexOf("potion-type="))
                     .substring(PADDING_LENGTH);
 
-            if (potionName.equals("minecraft:strong_strength}")) {
+            if (potionName.equals("minecraft:strong_strength}")
+                    || potionName.equals("minecraft:poison}")
+                    || potionName.equals("minecraft:strong_poison}")
+                    || potionName.equals("minecraft:harming}")
+                    || potionName.equals("minecraft:strong_harming}")) {
                 event.setCancelled(true);
+
+                Audience audience = Audience.audience(Bukkit.getOnlinePlayers());
+                audience.sendMessage(Component.text("SOMEONE is trying TO brew AN illegal potion, " +
+                                "slime them out").color(NamedTextColor.RED));
             }
-        }
-    }
-
-    @EventHandler
-    public void onHarmingArrowCraft(CraftItemEvent event) {
-        ItemStack itemStack = event.getCurrentItem();
-
-        if (itemStack == null) {
-            return;
-        }
-
-        if (itemStack.toString().substring(0, itemStack.toString().length() - 5)
-                .equals("ItemStack{HARMING_ARROW")) {
-            event.setCancelled(true);
         }
     }
 }

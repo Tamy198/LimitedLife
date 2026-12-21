@@ -38,6 +38,8 @@ public final class LimitedLife extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new JoinListener(scheduler, this, gameState),
                 this);
+        getServer().getPluginManager().registerEvents(new DisconnectListener(gameState, this),
+                this);
 
         getServer().getPluginManager().registerEvents(new DeathListener(gameState, storage), this);
         getServer().getPluginManager().registerEvents(new RespawnListener(this, gameState), this);

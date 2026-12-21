@@ -24,7 +24,6 @@ public class DisconnectListener implements Listener {
         Player player = event.getPlayer();
         PersistentDataContainer dataContainer = player.getPersistentDataContainer();
 
-        NamespacedKey namespacedKey = new NamespacedKey(plugin, "time");
         dataContainer.set(new NamespacedKey(plugin, "time"), PersistentDataType.INTEGER,
                 gameState.getCountdown(player.getUniqueId()).getSecondsRemaining());
     }

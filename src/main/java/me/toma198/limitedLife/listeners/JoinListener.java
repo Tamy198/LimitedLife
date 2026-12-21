@@ -2,9 +2,14 @@ package me.toma198.limitedLife.listeners;
 
 import me.toma198.limitedLife.GameState;
 import me.toma198.limitedLife.clock.Countdown;
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
 
@@ -31,7 +36,25 @@ public class JoinListener implements Listener {
         UUID playerId = event.getPlayer().getUniqueId();
 
         if (!gameState.hasCountdown(playerId)) {
-            Countdown countdown = new Countdown(gameState.getGameTimer(), playerId);
+            System.out.println("Doesn't have countdown");
+
+            Player player = Bukkit.getPlayer(playerId);
+            PersistentDataContainer dataContainer = player.getPersistentDataContainer();
+
+            Countdown countdown;
+
+            NamespacedKey key = new NamespacedKey(plugin, "time");
+            if (dataContainer.has(key)) {
+                System.out.println("Has time saved to player");
+
+                int secondsRemaining = dataContainer.get(key, PersistentDataType.INTEGER)
+                        - gameState.getSessionDuration();
+
+                countdown = new Countdown(secondsRemaining, playerId);
+            } else {
+                countdown = new Countdown(gameState.getGameTimer(), playerId);
+            }
+
             gameState.addCountdown(playerId, countdown);
 
             scheduler.runTaskTimer(plugin, countdown, 0, 20);
