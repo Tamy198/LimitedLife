@@ -43,13 +43,17 @@ public class BoogeymanCommand implements BasicCommand {
         int n = players.size();
 
         int boogeymenCount = Math.min(randomSelection(), n);
+        if (boogeymenCount == 1) {
+            boogeymenCount = 2;
+        }
+
         List<Player> boogeymen = new ArrayList<>(players.subList(0, boogeymenCount));
         gameState.addBoogeymen(boogeymen.stream()
                 .map(Entity::getUniqueId)
                 .toList());
 
         List<Player> innocentList;
-        if (players.size() > 1) {
+        if (players.size() > 2) {
             innocentList = players.subList(boogeymenCount, players.size());
         } else {
             innocentList = new ArrayList<>();
