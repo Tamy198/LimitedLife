@@ -42,10 +42,8 @@ public class BoogeymanCommand implements BasicCommand {
         // Randomly pick boogeyman
         int n = players.size();
 
-        int boogeymenCount = Math.min(randomSelection(), n);
-        if (boogeymenCount == 1) {
-            boogeymenCount = 2;
-        }
+        // Increment count by 1 so that there's minimum 2 boogeys
+        int boogeymenCount = Math.min(randomSelection(), n) + 1;
 
         List<Player> boogeymen = new ArrayList<>(players.subList(0, boogeymenCount));
         gameState.addBoogeymen(boogeymen.stream()
